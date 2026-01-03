@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Head Office Dashboard - SecureTrust Bank</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-xl font-bold text-indigo-600">🏦 SecureTrust Bank - Head Office</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-gray-700" id="userName"></span>
+                    <a href="logout.html" class="bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex">
+        <!-- Sidebar Navigation -->
+        <aside class="w-64 bg-indigo-800 text-white min-h-screen p-4">
+            <div class="mb-8">
+                <h2 class="text-xl font-bold">Head Office Portal</h2>
+                <p class="text-indigo-200 text-sm">Super Admin Dashboard</p>
+            </div>
+            <nav class="space-y-2">
+                <a href="ho-dashboard.html" class="flex items-center space-x-3 p-3 bg-indigo-900 rounded-lg hover:bg-indigo-700">
+                    <span>📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="ho-branches.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-indigo-700">
+                    <span>🏢</span>
+                    <span>Manage Branches</span>
+                </a>
+                <a href="ho-employees.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-indigo-700">
+                    <span>👥</span>
+                    <span>Manage Employees</span>
+                </a>
+                <a href="ho-reports.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-indigo-700">
+                    <span>📈</span>
+                    <span>Branch Reports</span>
+                </a>
+                <a href="admin-dashboard.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-indigo-700">
+                    <span>⚙️</span>
+                    <span>Admin Portal</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Dashboard Content -->
+        <div class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-gray-900">Head Office Dashboard</h2>
+            <p class="text-gray-600 mt-2">Manage branches, employees, and monitor bank performance</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="text-3xl mr-4">🏢</div>
+                    <div>
+                        <p class="text-sm text-gray-600">Total Branches</p>
+                        <p class="text-2xl font-bold text-gray-900" id="totalBranches">0</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="text-3xl mr-4">👥</div>
+                    <div>
+                        <p class="text-sm text-gray-600">Total Employees</p>
+                        <p class="text-2xl font-bold text-gray-900" id="totalEmployees">0</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="text-3xl mr-4">👤</div>
+                    <div>
+                        <p class="text-sm text-gray-600">Total Customers</p>
+                        <p class="text-2xl font-bold text-gray-900" id="totalCustomers">0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <a href="ho-branches.html" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
+                <div class="text-2xl mb-2">🏢</div>
+                <h3 class="font-semibold text-gray-900">Manage Branches</h3>
+                <p class="text-sm text-gray-600 mt-1">Create and manage bank branches</p>
+            </a>
+            <a href="ho-employees.html" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
+                <div class="text-2xl mb-2">👥</div>
+                <h3 class="font-semibold text-gray-900">Manage Employees</h3>
+                <p class="text-sm text-gray-600 mt-1">View and manage all employees</p>
+            </a>
+            <a href="ho-reports.html" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
+                <div class="text-2xl mb-2">📊</div>
+                <h3 class="font-semibold text-gray-900">View Reports</h3>
+                <p class="text-sm text-gray-600 mt-1">Branch performance reports</p>
+            </a>
+            <a href="admin-dashboard.html" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
+                <div class="text-2xl mb-2">⚙️</div>
+                <h3 class="font-semibold text-gray-900">Admin Panel</h3>
+                <p class="text-sm text-gray-600 mt-1">System administration</p>
+            </a>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Recent Branch Activity</h3>
+            </div>
+            <div class="p-6">
+                <div id="recentActivity" class="space-y-4">
+                    <!-- Activity items will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication
+        const session = JSON.parse(localStorage.getItem('session') || 'null');
+        if (!session || session.role !== 'superadmin') {
+            window.location.href = 'login.html';
+        }
+
+        // Display user name
+        document.getElementById('userName').textContent = session.name;
+
+        // Load dashboard stats
+        function loadDashboardStats() {
+            const branches = JSON.parse(localStorage.getItem('branches') || '[]');
+            const employees = JSON.parse(localStorage.getItem('employees') || '[]');
+            const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+
+            document.getElementById('totalBranches').textContent = branches.filter(b => b.id !== 'ho').length;
+            document.getElementById('totalEmployees').textContent = employees.length;
+            document.getElementById('totalCustomers').textContent = customers.length;
+        }
+
+        // Load recent activity
+        function loadRecentActivity() {
+            const transactions = JSON.parse(localStorage.getItem('transactions') || '[]');
+            const branches = JSON.parse(localStorage.getItem('branches') || '[]');
+            
+            // Get last 5 transactions
+            const recent = transactions
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 5);
+
+            const activityDiv = document.getElementById('recentActivity');
+            if (recent.length === 0) {
+                activityDiv.innerHTML = '<p class="text-gray-500 text-center">No recent activity</p>';
+                return;
+            }
+
+            activityDiv.innerHTML = recent.map(t => {
+                const branch = branches.find(b => b.id === t.branch);
+                return `
+                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                        <div>
+                            <p class="font-medium text-gray-900">${t.type.toUpperCase()} - Account ${t.accountNo}</p>
+                            <p class="text-sm text-gray-600">${branch ? branch.name : 'Unknown'} • ${t.date}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-semibold ${t.type === 'deposit' ? 'text-green-600' : 'text-red-600'}">
+                                ${t.type === 'deposit' ? '+' : '-'}৳${t.amount.toLocaleString()}
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Initialize dashboard
+        loadDashboardStats();
+        loadRecentActivity();
+    </script>
+        </div>
+    </div>
+</body>
+</html>
+

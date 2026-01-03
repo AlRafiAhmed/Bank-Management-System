@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cash Deposit - SecureTrust Bank</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <a href="accountant-dashboard.html" class="text-indigo-600 hover:text-indigo-800">← Back</a>
+                    <h1 class="text-xl font-bold text-indigo-600">🏦 Cash Deposit</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="logout.html" class="bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content -->
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="bg-white rounded-lg shadow p-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">Process Cash Deposit</h2>
+            
+            <form id="depositForm" class="space-y-6">
+                <div>
+                    <label for="accountNo" class="block text-sm font-medium text-gray-700 mb-2">Account Number</label>
+                    <input type="text" id="accountNo" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                        placeholder="Enter account number">
+                </div>
+
+                <div id="accountInfo" class="hidden bg-blue-50 border border-blue-200 rounded-md p-4 mb-4">
+                    <p class="text-sm text-gray-700"><span class="font-semibold">Account Holder:</span> <span id="accountHolder"></span></p>
+                    <p class="text-sm text-gray-700"><span class="font-semibold">Current Balance:</span> ৳<span id="currentBalance"></span></p>
+                </div>
+
+                <div>
+                    <label for="depositAmount" class="block text-sm font-medium text-gray-700 mb-2">Deposit Amount (৳)</label>
+                    <input type="number" id="depositAmount" min="0.01" step="0.01" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+
+                <div>
+                    <label for="remarks" class="block text-sm font-medium text-gray-700 mb-2">Remarks (Optional)</label>
+                    <textarea id="remarks" rows="3"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+                </div>
+
+                <div id="errorMessage" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md"></div>
+                <div id="successMessage" class="hidden bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-md"></div>
+
+                <div class="flex space-x-4">
+                    <button type="submit" 
+                        class="flex-1 bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 font-medium">
+                        Process Deposit
+                    </button>
+                    <button type="button" onclick="resetForm()"
+                        class="flex-1 bg-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-400 font-medium">
+                        Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication
+        const session = JSON.parse(localStorage.getItem('session') || 'null');
+        if (!session || session.role !== 'accountant' || !session.branch) {
+            window.location.href = 'login.html';
+        }
+
+        // Load account info when account number is entered
+        document.getElementById('accountNo').addEventListener('blur', function() {
+            const accountNo = this.value.trim();
+            const accountInfo = document.getElementById('accountInfo');
+            const accountHolder = document.getElementById('accountHolder');
+            const currentBalance = document.getElementById('currentBalance');
+            
+            if (!accountNo) {
+                accountInfo.classList.add('hidden');
+                return;
+            }
+            
+            const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+            const customer = customers.find(c => c.accountNo === accountNo && c.branch === session.branch);
+            
+            if (customer) {
+                accountHolder.textContent = customer.name;
+                currentBalance.textContent = customer.balance.toLocaleString();
+                accountInfo.classList.remove('hidden');
+            } else {
+                accountInfo.classList.add('hidden');
+            }
+        });
+
+        // Reset form
+        function resetForm() {
+            document.getElementById('depositForm').reset();
+            document.getElementById('accountInfo').classList.add('hidden');
+            document.getElementById('errorMessage').classList.add('hidden');
+            document.getElementById('successMessage').classList.add('hidden');
+        }
+
+        // Handle form submission
+        document.getElementById('depositForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const accountNo = document.getElementById('accountNo').value.trim();
+            const depositAmount = parseFloat(document.getElementById('depositAmount').value);
+            const errorDiv = document.getElementById('errorMessage');
+            const successDiv = document.getElementById('successMessage');
+            
+            // Validation
+            if (!accountNo) {
+                errorDiv.textContent = 'Please enter account number';
+                errorDiv.classList.remove('hidden');
+                successDiv.classList.add('hidden');
+                return;
+            }
+            
+            if (depositAmount <= 0) {
+                errorDiv.textContent = 'Deposit amount must be greater than 0';
+                errorDiv.classList.remove('hidden');
+                successDiv.classList.add('hidden');
+                return;
+            }
+            
+            const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+            const customer = customers.find(c => c.accountNo === accountNo && c.branch === session.branch);
+            
+            if (!customer) {
+                errorDiv.textContent = 'Account not found in this branch';
+                errorDiv.classList.remove('hidden');
+                successDiv.classList.add('hidden');
+                return;
+            }
+            
+            // Process deposit
+            customer.balance += depositAmount;
+            
+            // Create transaction record
+            const transactions = JSON.parse(localStorage.getItem('transactions') || '[]');
+            const transaction = {
+                id: 't' + Date.now(),
+                accountNo: accountNo,
+                type: 'deposit',
+                amount: depositAmount,
+                date: new Date().toISOString().split('T')[0],
+                branch: session.branch
+            };
+            transactions.push(transaction);
+            
+            localStorage.setItem('customers', JSON.stringify(customers));
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+            
+            // Show success message
+            successDiv.textContent = `Deposit of ৳${depositAmount.toLocaleString()} processed successfully. New balance: ৳${customer.balance.toLocaleString()}`;
+            successDiv.classList.remove('hidden');
+            errorDiv.classList.add('hidden');
+            
+            // Update account info
+            document.getElementById('currentBalance').textContent = customer.balance.toLocaleString();
+            
+            // Reset form after 3 seconds
+            setTimeout(() => {
+                resetForm();
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
+

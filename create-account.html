@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - SecureTrust Bank</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <a href="manager-dashboard.html" class="text-indigo-600 hover:text-indigo-800">← Back</a>
+                    <h1 class="text-xl font-bold text-indigo-600">🏦 Create Customer Account</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="logout.html" class="bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content -->
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="bg-white rounded-lg shadow p-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">New Customer Account</h2>
+            
+            <form id="accountForm" class="space-y-6">
+                <div>
+                    <label for="customerName" class="block text-sm font-medium text-gray-700 mb-2">Customer Name</label>
+                    <input type="text" id="customerName" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+
+                <div>
+                    <label for="accountType" class="block text-sm font-medium text-gray-700 mb-2">Account Type</label>
+                    <select id="accountType" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        <option value="">-- Select Account Type --</option>
+                        <option value="savings">Savings Account</option>
+                        <option value="current">Current Account</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="initialDeposit" class="block text-sm font-medium text-gray-700 mb-2">Initial Deposit (৳)</label>
+                    <input type="number" id="initialDeposit" min="0" step="0.01" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+
+                <div>
+                    <label for="interestRate" class="block text-sm font-medium text-gray-700 mb-2">Interest Rate (%)</label>
+                    <input type="number" id="interestRate" min="0" max="100" step="0.01" value="5"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    <p class="mt-1 text-sm text-gray-500">Default: 5% (0% for current accounts)</p>
+                </div>
+
+                <div id="errorMessage" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md"></div>
+                <div id="successMessage" class="hidden bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-md"></div>
+
+                <div class="flex space-x-4">
+                    <button type="submit" 
+                        class="flex-1 bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 font-medium">
+                        Create Account
+                    </button>
+                    <button type="button" onclick="resetForm()"
+                        class="flex-1 bg-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-400 font-medium">
+                        Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication
+        const session = JSON.parse(localStorage.getItem('session') || 'null');
+        if (!session || session.role !== 'manager' || !session.branch) {
+            window.location.href = 'login.html';
+        }
+
+        // Generate account number
+        function generateAccountNumber() {
+            const branch = session.branch.toUpperCase();
+            const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+            const branchCustomers = customers.filter(c => c.branch === session.branch);
+            const nextNumber = String(branchCustomers.length + 1).padStart(3, '0');
+            
+            if (branch === 'DHAKA') {
+                return 'DHK' + nextNumber;
+            } else if (branch === 'BARISHAL') {
+                return 'BAR' + nextNumber;
+            } else {
+                return branch.substring(0, 3).toUpperCase() + nextNumber;
+            }
+        }
+
+        // Handle account type change
+        document.getElementById('accountType').addEventListener('change', function() {
+            const interestRateInput = document.getElementById('interestRate');
+            if (this.value === 'current') {
+                interestRateInput.value = '0';
+                interestRateInput.disabled = true;
+            } else {
+                interestRateInput.value = '5';
+                interestRateInput.disabled = false;
+            }
+        });
+
+        // Reset form
+        function resetForm() {
+            document.getElementById('accountForm').reset();
+            document.getElementById('interestRate').value = '5';
+            document.getElementById('interestRate').disabled = false;
+            document.getElementById('errorMessage').classList.add('hidden');
+            document.getElementById('successMessage').classList.add('hidden');
+        }
+
+        // Handle form submission
+        document.getElementById('accountForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const customerName = document.getElementById('customerName').value.trim();
+            const accountType = document.getElementById('accountType').value;
+            const initialDeposit = parseFloat(document.getElementById('initialDeposit').value);
+            const interestRate = parseFloat(document.getElementById('interestRate').value);
+            const errorDiv = document.getElementById('errorMessage');
+            const successDiv = document.getElementById('successMessage');
+            
+            // Validation
+            if (!customerName) {
+                errorDiv.textContent = 'Please enter customer name';
+                errorDiv.classList.remove('hidden');
+                successDiv.classList.add('hidden');
+                return;
+            }
+            
+            if (initialDeposit < 0) {
+                errorDiv.textContent = 'Initial deposit cannot be negative';
+                errorDiv.classList.remove('hidden');
+                successDiv.classList.add('hidden');
+                return;
+            }
+            
+            // Create account
+            const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+            const transactions = JSON.parse(localStorage.getItem('transactions') || '[]');
+            
+            const accountNo = generateAccountNumber();
+            const newCustomer = {
+                accountNo: accountNo,
+                name: customerName,
+                branch: session.branch,
+                type: accountType,
+                balance: initialDeposit,
+                interestRate: accountType === 'current' ? 0 : interestRate
+            };
+            
+            customers.push(newCustomer);
+            
+            // Create initial deposit transaction if amount > 0
+            if (initialDeposit > 0) {
+                const transaction = {
+                    id: 't' + Date.now(),
+                    accountNo: accountNo,
+                    type: 'deposit',
+                    amount: initialDeposit,
+                    date: new Date().toISOString().split('T')[0],
+                    branch: session.branch
+                };
+                transactions.push(transaction);
+                localStorage.setItem('transactions', JSON.stringify(transactions));
+            }
+            
+            localStorage.setItem('customers', JSON.stringify(customers));
+            
+            // Show success message
+            successDiv.textContent = `Account created successfully! Account Number: ${accountNo}`;
+            successDiv.classList.remove('hidden');
+            errorDiv.classList.add('hidden');
+            
+            // Reset form after 3 seconds
+            setTimeout(() => {
+                resetForm();
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Employees - SecureTrust Bank</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <a href="ho-dashboard.html" class="text-indigo-600 hover:text-indigo-800">← Back</a>
+                    <h1 class="text-xl font-bold text-indigo-600">🏦 Manage Employees</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="logout.html" class="bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-6">
+            <h2 class="text-3xl font-bold text-gray-900">Employee Management</h2>
+            <p class="text-gray-600 mt-2">View and manage all bank employees across all branches</p>
+        </div>
+
+        <!-- Employees Table -->
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Branch</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employeesTable" class="bg-white divide-y divide-gray-200">
+                        <!-- Employees will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication
+        const session = JSON.parse(localStorage.getItem('session') || 'null');
+        if (!session || session.role !== 'superadmin') {
+            window.location.href = 'login.html';
+        }
+
+        // Load employees
+        function loadEmployees() {
+            const employees = JSON.parse(localStorage.getItem('employees') || '[]');
+            const branches = JSON.parse(localStorage.getItem('branches') || '[]');
+            const tableBody = document.getElementById('employeesTable');
+            
+            if (employees.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="6" class="px-6 py-4 text-center text-gray-500">No employees found</td></tr>';
+                return;
+            }
+
+            tableBody.innerHTML = employees.map(emp => {
+                const branch = branches.find(b => b.id === emp.branch);
+                const roleNames = {
+                    'superadmin': 'Super Admin',
+                    'admin': 'Admin',
+                    'manager': 'Branch Manager',
+                    'accountant': 'Accountant'
+                };
+                
+                return `
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${emp.id}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${emp.name}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${roleNames[emp.role] || emp.role}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${branch ? branch.name : 'N/A'}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${emp.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                                ${emp.status}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <button onclick="toggleEmployeeStatus('${emp.id}')" class="text-${emp.status === 'active' ? 'red' : 'green'}-600 hover:text-${emp.status === 'active' ? 'red' : 'green'}-900">
+                                ${emp.status === 'active' ? 'Deactivate' : 'Activate'}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Toggle employee status
+        function toggleEmployeeStatus(empId) {
+            if (!confirm('Are you sure you want to change the employee status?')) return;
+            
+            const employees = JSON.parse(localStorage.getItem('employees') || '[]');
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            
+            const employee = employees.find(e => e.id === empId);
+            const user = users.find(u => u.id === empId);
+            
+            if (employee) {
+                employee.status = employee.status === 'active' ? 'inactive' : 'active';
+                localStorage.setItem('employees', JSON.stringify(employees));
+            }
+            
+            if (user) {
+                user.status = user.status === 'active' ? 'inactive' : 'active';
+                localStorage.setItem('users', JSON.stringify(users));
+            }
+            
+            loadEmployees();
+        }
+
+        // Initialize
+        loadEmployees();
+    </script>
+</body>
+</html>
+

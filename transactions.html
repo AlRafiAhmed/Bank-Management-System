@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction History - SecureTrust Bank</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <a href="accountant-dashboard.html" class="text-indigo-600 hover:text-indigo-800">← Back</a>
+                    <h1 class="text-xl font-bold text-indigo-600">🏦 Transaction History</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="logout.html" class="bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-6">
+            <h2 class="text-3xl font-bold text-gray-900">Branch Transaction History</h2>
+            <p class="text-gray-600 mt-2">View all transactions for your branch</p>
+        </div>
+
+        <!-- Filter Options -->
+        <div class="bg-white rounded-lg shadow p-6 mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label for="filterAccount" class="block text-sm font-medium text-gray-700 mb-2">Filter by Account</label>
+                    <select id="filterAccount" onchange="filterTransactions()"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500">
+                        <option value="">All Accounts</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="filterType" class="block text-sm font-medium text-gray-700 mb-2">Filter by Type</label>
+                    <select id="filterType" onchange="filterTransactions()"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500">
+                        <option value="">All Types</option>
+                        <option value="deposit">Deposit</option>
+                        <option value="withdrawal">Withdrawal</option>
+                        <option value="interest">Interest</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="filterDate" class="block text-sm font-medium text-gray-700 mb-2">Filter by Date</label>
+                    <input type="date" id="filterDate" onchange="filterTransactions()"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500">
+                </div>
+            </div>
+        </div>
+
+        <!-- Transactions Table -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">All Transactions</h3>
+            </div>
+            <div class="p-6 overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Account No</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionsTable" class="bg-white divide-y divide-gray-200">
+                        <!-- Transactions will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-lg shadow p-6">
+                <p class="text-sm text-gray-600">Total Deposits</p>
+                <p class="text-2xl font-bold text-green-600" id="totalDeposits">0</p>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <p class="text-sm text-gray-600">Total Withdrawals</p>
+                <p class="text-2xl font-bold text-red-600" id="totalWithdrawals">0</p>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <p class="text-sm text-gray-600">Total Transactions</p>
+                <p class="text-2xl font-bold text-indigo-600" id="totalTransactions">0</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication
+        const session = JSON.parse(localStorage.getItem('session') || 'null');
+        if (!session || session.role !== 'accountant' || !session.branch) {
+            window.location.href = 'login.html';
+        }
+
+        let allTransactions = [];
+
+        // Load accounts for filter
+        function loadAccounts() {
+            const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+            const branchCustomers = customers.filter(c => c.branch === session.branch);
+            const accountSelect = document.getElementById('filterAccount');
+            
+            branchCustomers.forEach(customer => {
+                const option = document.createElement('option');
+                option.value = customer.accountNo;
+                option.textContent = `${customer.accountNo} - ${customer.name}`;
+                accountSelect.appendChild(option);
+            });
+        }
+
+        // Load transactions
+        function loadTransactions() {
+            const transactions = JSON.parse(localStorage.getItem('transactions') || '[]');
+            allTransactions = transactions
+                .filter(t => t.branch === session.branch)
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            filterTransactions();
+        }
+
+        // Filter transactions
+        function filterTransactions() {
+            const accountFilter = document.getElementById('filterAccount').value;
+            const typeFilter = document.getElementById('filterType').value;
+            const dateFilter = document.getElementById('filterDate').value;
+            
+            let filtered = allTransactions;
+            
+            if (accountFilter) {
+                filtered = filtered.filter(t => t.accountNo === accountFilter);
+            }
+            
+            if (typeFilter) {
+                filtered = filtered.filter(t => t.type === typeFilter);
+            }
+            
+            if (dateFilter) {
+                filtered = filtered.filter(t => t.date === dateFilter);
+            }
+            
+            displayTransactions(filtered);
+            updateSummary(filtered);
+        }
+
+        // Display transactions
+        function displayTransactions(transactions) {
+            const transactionsTable = document.getElementById('transactionsTable');
+            
+            if (transactions.length === 0) {
+                transactionsTable.innerHTML = '<tr><td colspan="4" class="px-6 py-4 text-center text-gray-500">No transactions found</td></tr>';
+                return;
+            }
+
+            const typeColors = {
+                'deposit': 'text-green-600',
+                'withdrawal': 'text-red-600',
+                'interest': 'text-blue-600'
+            };
+
+            transactionsTable.innerHTML = transactions.map(t => `
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${t.date}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${t.accountNo}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">${t.type}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold ${typeColors[t.type] || 'text-gray-900'}">
+                        ${t.type === 'deposit' || t.type === 'interest' ? '+' : '-'}৳${t.amount.toLocaleString()}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Update summary
+        function updateSummary(transactions) {
+            const totalDeposits = transactions
+                .filter(t => t.type === 'deposit')
+                .reduce((sum, t) => sum + t.amount, 0);
+            
+            const totalWithdrawals = transactions
+                .filter(t => t.type === 'withdrawal')
+                .reduce((sum, t) => sum + t.amount, 0);
+            
+            document.getElementById('totalDeposits').textContent = '৳' + totalDeposits.toLocaleString();
+            document.getElementById('totalWithdrawals').textContent = '৳' + totalWithdrawals.toLocaleString();
+            document.getElementById('totalTransactions').textContent = transactions.length;
+        }
+
+        // Initialize
+        loadAccounts();
+        loadTransactions();
+    </script>
+</body>
+</html>
+

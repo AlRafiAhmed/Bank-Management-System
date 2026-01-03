@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Branch Manager Dashboard - SecureTrust Bank</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-xl font-bold text-indigo-600">🏦 Branch Manager Portal</h1>
+                    <span class="ml-4 text-sm text-gray-600" id="branchName"></span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-gray-700" id="userName"></span>
+                    <a href="logout.html" class="bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex">
+        <!-- Sidebar Navigation -->
+        <aside class="w-64 bg-indigo-800 text-white min-h-screen p-4">
+            <div class="mb-8">
+                <h2 class="text-xl font-bold">Manager Portal</h2>
+                <p class="text-indigo-200 text-sm" id="sidebarBranchName">Branch Operations</p>
+            </div>
+            <nav class="space-y-2">
+                <a href="manager-dashboard.html" class="flex items-center space-x-3 p-3 bg-indigo-900 rounded-lg hover:bg-indigo-700">
+                    <span>📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="create-account.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-indigo-700">
+                    <span>➕</span>
+                    <span>Create Account</span>
+                </a>
+                <a href="loan.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-indigo-700">
+                    <span>💳</span>
+                    <span>Manage Loans</span>
+                </a>
+                <a href="branch-reports.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-indigo-700">
+                    <span>📈</span>
+                    <span>Branch Reports</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Dashboard Content -->
+        <div class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-gray-900">Branch Manager Dashboard</h2>
+            <p class="text-gray-600 mt-2">Manage your branch operations and customer accounts</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="text-3xl mr-4">👤</div>
+                    <div>
+                        <p class="text-sm text-gray-600">Branch Customers</p>
+                        <p class="text-2xl font-bold text-gray-900" id="branchCustomers">0</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="text-3xl mr-4">💰</div>
+                    <div>
+                        <p class="text-sm text-gray-600">Total Balance</p>
+                        <p class="text-2xl font-bold text-gray-900" id="totalBalance">0</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="text-3xl mr-4">📋</div>
+                    <div>
+                        <p class="text-sm text-gray-600">Pending Loans</p>
+                        <p class="text-2xl font-bold text-gray-900" id="pendingLoans">0</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="text-3xl mr-4">✅</div>
+                    <div>
+                        <p class="text-sm text-gray-600">Approved Loans</p>
+                        <p class="text-2xl font-bold text-gray-900" id="approvedLoans">0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+            <a href="create-account.html" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
+                <div class="text-2xl mb-2">➕</div>
+                <h3 class="font-semibold text-gray-900">Create Account</h3>
+                <p class="text-sm text-gray-600 mt-1">Create new customer account</p>
+            </a>
+            <a href="loan.html" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
+                <div class="text-2xl mb-2">💳</div>
+                <h3 class="font-semibold text-gray-900">Manage Loans</h3>
+                <p class="text-sm text-gray-600 mt-1">Approve or reject loan requests</p>
+            </a>
+            <a href="branch-reports.html" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
+                <div class="text-2xl mb-2">📊</div>
+                <h3 class="font-semibold text-gray-900">Branch Reports</h3>
+                <p class="text-sm text-gray-600 mt-1">View branch performance</p>
+            </a>
+            <div class="bg-white rounded-lg shadow p-6 cursor-pointer hover:shadow-lg transition-shadow" onclick="showInterestRateModal()">
+                <div class="text-2xl mb-2">📈</div>
+                <h3 class="font-semibold text-gray-900">Set Interest Rate</h3>
+                <p class="text-sm text-gray-600 mt-1">Manage interest rates</p>
+            </div>
+        </div>
+
+        <!-- Recent Accounts -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Recent Customer Accounts</h3>
+            </div>
+            <div class="p-6">
+                <div id="recentAccounts" class="space-y-4">
+                    <!-- Accounts will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interest Rate Modal -->
+    <div id="interestRateModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Set Interest Rate</h3>
+                <form id="interestRateForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Account Number</label>
+                        <input type="text" id="interestAccountNo" required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div id="interestAccountInfo" class="hidden bg-blue-50 border border-blue-200 rounded-md p-3 mb-2">
+                        <p class="text-sm text-gray-700"><span class="font-semibold">Account Holder:</span> <span id="interestAccountHolder"></span></p>
+                        <p class="text-sm text-gray-700"><span class="font-semibold">Current Rate:</span> <span id="currentInterestRate"></span>%</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">New Interest Rate (%)</label>
+                        <input type="number" id="newInterestRate" min="0" max="100" step="0.01" required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div id="interestError" class="hidden text-red-600 text-sm"></div>
+                    <div id="interestSuccess" class="hidden text-green-600 text-sm"></div>
+                    <div class="flex space-x-3 pt-4">
+                        <button type="submit" class="flex-1 bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700">
+                            Update Rate
+                        </button>
+                        <button type="button" onclick="hideInterestRateModal()" class="flex-1 bg-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-400">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication
+        const session = JSON.parse(localStorage.getItem('session') || 'null');
+        if (!session || session.role !== 'manager' || !session.branch) {
+            window.location.href = 'login.html';
+        }
+
+        // Display user name and branch
+        document.getElementById('userName').textContent = session.name;
+        const branches = JSON.parse(localStorage.getItem('branches') || '[]');
+        const branch = branches.find(b => b.id === session.branch);
+        if (branch) {
+            document.getElementById('branchName').textContent = branch.name;
+            document.getElementById('sidebarBranchName').textContent = branch.name;
+        }
+
+        // Load dashboard stats
+        function loadDashboardStats() {
+            const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+            const loans = JSON.parse(localStorage.getItem('loans') || '[]');
+            
+            const branchCustomers = customers.filter(c => c.branch === session.branch);
+            const branchLoans = loans.filter(l => l.branch === session.branch);
+            
+            const totalBalance = branchCustomers.reduce((sum, c) => sum + c.balance, 0);
+            const pendingLoans = branchLoans.filter(l => l.status === 'pending').length;
+            const approvedLoans = branchLoans.filter(l => l.status === 'approved').length;
+            
+            document.getElementById('branchCustomers').textContent = branchCustomers.length;
+            document.getElementById('totalBalance').textContent = '৳' + totalBalance.toLocaleString();
+            document.getElementById('pendingLoans').textContent = pendingLoans;
+            document.getElementById('approvedLoans').textContent = approvedLoans;
+        }
+
+        // Load recent accounts
+        function loadRecentAccounts() {
+            const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+            const branchCustomers = customers
+                .filter(c => c.branch === session.branch)
+                .slice(-5)
+                .reverse();
+            
+            const accountsDiv = document.getElementById('recentAccounts');
+            if (branchCustomers.length === 0) {
+                accountsDiv.innerHTML = '<p class="text-gray-500 text-center">No accounts found</p>';
+                return;
+            }
+
+            accountsDiv.innerHTML = branchCustomers.map(customer => `
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    <div>
+                        <p class="font-medium text-gray-900">${customer.name}</p>
+                        <p class="text-sm text-gray-600">Account: ${customer.accountNo} • ${customer.type}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-semibold text-gray-900">৳${customer.balance.toLocaleString()}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Show interest rate modal
+        function showInterestRateModal() {
+            document.getElementById('interestRateForm').reset();
+            document.getElementById('interestAccountInfo').classList.add('hidden');
+            document.getElementById('interestRateModal').classList.remove('hidden');
+        }
+
+        // Hide interest rate modal
+        function hideInterestRateModal() {
+            document.getElementById('interestRateModal').classList.add('hidden');
+            document.getElementById('interestError').classList.add('hidden');
+            document.getElementById('interestSuccess').classList.add('hidden');
+        }
+
+        // Load account info when account number is entered
+        document.getElementById('interestAccountNo').addEventListener('blur', function() {
+            const accountNo = this.value.trim();
+            const accountInfo = document.getElementById('interestAccountInfo');
+            const accountHolder = document.getElementById('interestAccountHolder');
+            const currentRate = document.getElementById('currentInterestRate');
+            
+            if (!accountNo) {
+                accountInfo.classList.add('hidden');
+                return;
+            }
+            
+            const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+            const customer = customers.find(c => c.accountNo === accountNo && c.branch === session.branch);
+            
+            if (customer) {
+                accountHolder.textContent = customer.name;
+                currentRate.textContent = customer.interestRate;
+                document.getElementById('newInterestRate').value = customer.interestRate;
+                accountInfo.classList.remove('hidden');
+            } else {
+                accountInfo.classList.add('hidden');
+            }
+        });
+
+        // Handle interest rate form submission
+        document.getElementById('interestRateForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const accountNo = document.getElementById('interestAccountNo').value.trim();
+            const newRate = parseFloat(document.getElementById('newInterestRate').value);
+            const errorDiv = document.getElementById('interestError');
+            const successDiv = document.getElementById('interestSuccess');
+            
+            // Validation
+            if (!accountNo) {
+                errorDiv.textContent = 'Please enter account number';
+                errorDiv.classList.remove('hidden');
+                successDiv.classList.add('hidden');
+                return;
+            }
+            
+            if (newRate < 0 || newRate > 100) {
+                errorDiv.textContent = 'Interest rate must be between 0 and 100';
+                errorDiv.classList.remove('hidden');
+                successDiv.classList.add('hidden');
+                return;
+            }
+            
+            const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+            const customer = customers.find(c => c.accountNo === accountNo && c.branch === session.branch);
+            
+            if (!customer) {
+                errorDiv.textContent = 'Account not found in this branch';
+                errorDiv.classList.remove('hidden');
+                successDiv.classList.add('hidden');
+                return;
+            }
+            
+            // Update interest rate
+            customer.interestRate = newRate;
+            localStorage.setItem('customers', JSON.stringify(customers));
+            
+            // Show success message
+            successDiv.textContent = `Interest rate updated to ${newRate}%`;
+            successDiv.classList.remove('hidden');
+            errorDiv.classList.add('hidden');
+            
+            // Update display
+            document.getElementById('currentInterestRate').textContent = newRate;
+            
+            // Reset form after 2 seconds
+            setTimeout(() => {
+                hideInterestRateModal();
+            }, 2000);
+        });
+
+        // Initialize dashboard
+        loadDashboardStats();
+        loadRecentAccounts();
+    </script>
+        </div>
+    </div>
+</body>
+</html>
+

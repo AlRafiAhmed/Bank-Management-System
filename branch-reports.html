@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Branch Reports - SecureTrust Bank</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <a href="manager-dashboard.html" class="text-indigo-600 hover:text-indigo-800">← Back</a>
+                    <h1 class="text-xl font-bold text-indigo-600">🏦 Branch Reports</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="logout.html" class="bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-6">
+            <h2 class="text-3xl font-bold text-gray-900">Branch Performance Report</h2>
+            <p class="text-gray-600 mt-2" id="branchName"></p>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow p-6">
+                <p class="text-sm text-gray-600">Total Customers</p>
+                <p class="text-3xl font-bold text-indigo-600" id="totalCustomers">0</p>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <p class="text-sm text-gray-600">Total Balance</p>
+                <p class="text-3xl font-bold text-green-600" id="totalBalance">0</p>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <p class="text-sm text-gray-600">Total Transactions</p>
+                <p class="text-3xl font-bold text-blue-600" id="totalTransactions">0</p>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <p class="text-sm text-gray-600">Total Loans</p>
+                <p class="text-3xl font-bold text-purple-600" id="totalLoans">0</p>
+            </div>
+        </div>
+
+        <!-- Customers List -->
+        <div class="bg-white rounded-lg shadow mb-8">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Branch Customers</h3>
+            </div>
+            <div class="p-6 overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Account No</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Balance</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Interest Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customersTable" class="bg-white divide-y divide-gray-200">
+                        <!-- Customers will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Transactions Summary -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Transaction Summary</h3>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-green-50 p-6 rounded-lg">
+                        <p class="text-sm text-gray-600">Total Deposits</p>
+                        <p class="text-2xl font-bold text-green-600" id="totalDeposits">0</p>
+                    </div>
+                    <div class="bg-red-50 p-6 rounded-lg">
+                        <p class="text-sm text-gray-600">Total Withdrawals</p>
+                        <p class="text-2xl font-bold text-red-600" id="totalWithdrawals">0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication
+        const session = JSON.parse(localStorage.getItem('session') || 'null');
+        if (!session || session.role !== 'manager' || !session.branch) {
+            window.location.href = 'login.html';
+        }
+
+        // Load branch name
+        const branches = JSON.parse(localStorage.getItem('branches') || '[]');
+        const branch = branches.find(b => b.id === session.branch);
+        if (branch) {
+            document.getElementById('branchName').textContent = branch.name;
+        }
+
+        // Load reports
+        function loadReports() {
+            const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+            const transactions = JSON.parse(localStorage.getItem('transactions') || '[]');
+            const loans = JSON.parse(localStorage.getItem('loans') || '[]');
+            
+            const branchCustomers = customers.filter(c => c.branch === session.branch);
+            const branchTransactions = transactions.filter(t => t.branch === session.branch);
+            const branchLoans = loans.filter(l => l.branch === session.branch);
+            
+            const totalBalance = branchCustomers.reduce((sum, c) => sum + c.balance, 0);
+            const totalDeposits = branchTransactions
+                .filter(t => t.type === 'deposit')
+                .reduce((sum, t) => sum + t.amount, 0);
+            const totalWithdrawals = branchTransactions
+                .filter(t => t.type === 'withdrawal')
+                .reduce((sum, t) => sum + t.amount, 0);
+            
+            document.getElementById('totalCustomers').textContent = branchCustomers.length;
+            document.getElementById('totalBalance').textContent = '৳' + totalBalance.toLocaleString();
+            document.getElementById('totalTransactions').textContent = branchTransactions.length;
+            document.getElementById('totalLoans').textContent = branchLoans.length;
+            document.getElementById('totalDeposits').textContent = '৳' + totalDeposits.toLocaleString();
+            document.getElementById('totalWithdrawals').textContent = '৳' + totalWithdrawals.toLocaleString();
+            
+            // Load customers table
+            const customersTable = document.getElementById('customersTable');
+            if (branchCustomers.length === 0) {
+                customersTable.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-gray-500">No customers found</td></tr>';
+            } else {
+                customersTable.innerHTML = branchCustomers.map(c => `
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${c.accountNo}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${c.name}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">${c.type}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">৳${c.balance.toLocaleString()}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${c.interestRate}%</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // Initialize
+        loadReports();
+    </script>
+</body>
+</html>
+

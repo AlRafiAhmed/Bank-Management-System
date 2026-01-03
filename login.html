@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - SecureTrust Bank</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Soft, gentle floating animation */
+        @keyframes floatSoft {
+            0%, 100% { transform: translateY(0);}
+            50% { transform: translateY(-7px);}
+        }
+        .float-soft {
+            animation: floatSoft 4s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+        }
+        /* Muted, slow background movement */
+        @keyframes softBG {
+            0% { background-position: 0% 80%;}
+            50% { background-position: 100% 20%;}
+            100% { background-position: 0% 80%;}
+        }
+        .soft-gradient-bg {
+            background-size: 300% 300%;
+            animation: softBG 22s ease-in-out infinite;
+        }
+        /* Fade-in for form */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(24px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .animate-fadeIn {
+            animation: fadeIn 1.1s ease;
+        }
+        /* Man SVG unhappy animation */
+        .head-down {
+            transform-origin: center 18px;
+            transition: transform 0.5s cubic-bezier(0.77, 0, 0.175, 1);
+            transform: rotate(35deg);
+        }
+        .head-normal {
+            transform-origin: center 18px;
+            transition: transform 0.4s cubic-bezier(0.77, 0, 0.175, 1);
+            transform: rotate(0deg);
+        }
+        .face-unhappy {
+          d: path("M16,28 q4 -4 8 0");
+          /* Frown */
+        }
+        .face-happy {
+          d: path("M16,27 q4 6 8 0");
+          /* Smile */
+        }
+        .move-right {
+            animation: walkRight 1.4s cubic-bezier(0.73, 0.02, 0.24, 1.01) 1 forwards;
+        }
+
+        @keyframes walkRight {
+            0% { transform: translateX(0);}
+            8% { transform: translateX(1vw);}
+            15% { transform: translateX(5vw);}
+            20% {transform: translateX(7vw);}
+            32% {transform: translateX(10vw);}
+            53% {transform: translateX(19vw);}
+            64% {transform: translateX(26vw);}
+            75% {transform: translateX(32vw);}
+            99% {transform: translateX(36vw);}
+            100% {transform: translateX(36vw); opacity:0;}
+        }
+        .fadeOut {
+            opacity: 0 !important;
+            transition: opacity 0.18s;
+        }
+        .fadeIn {
+            opacity: 1 !important;
+            transition: opacity 0.25s;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-emerald-50 to-yellow-50 min-h-screen relative overflow-x-hidden flex items-center justify-center">
+    <!-- Beautiful, soft, soothing blurred shapes for eye comfort -->
+    <div class="absolute inset-0 w-full h-full -z-10">
+        <div class="absolute bg-emerald-100 opacity-50 w-96 h-56 rounded-3xl top-8 left-10 blur-[72px]"></div>
+        <div class="absolute bg-sky-200 opacity-40 w-80 h-96 rounded-full top-80 right-8 blur-[60px]"></div>
+        <div class="absolute bg-yellow-200 opacity-20 w-96 h-72 rounded-2xl bottom-10 left-2/3 blur-3xl"></div>
+    </div>
+
+    <div class="max-w-xl w-full rounded-2xl shadow-xl p-10 bg-white/85 soft-gradient-bg float-soft flex flex-col justify-center mx-auto animate-fadeIn"
+         style="background-image: linear-gradient(110deg, #f0f9ff 0%, #e0f2fe 60%, #fefce8 100%);">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-emerald-700 mb-2 tracking-tight float-soft">🏦 SecureTrust Bank</h1>
+            <p class="text-base md:text-lg text-sky-600 font-medium">Calm &amp; Secure Login</p>
+        </div>
+
+        <form id="loginForm" class="space-y-7">
+            <div>
+                <label for="role" class="block text-base font-medium text-emerald-800 mb-1">Select Role</label>
+                <div class="relative">
+                    <select id="role" name="role" required
+                        class="w-full px-5 py-2.5 rounded-lg bg-gradient-to-tr from-emerald-200 via-yellow-100 to-pink-100 border-2 border-emerald-200 shadow-lg focus:outline-none focus:ring-4 focus:ring-emerald-200 transition-all duration-200 text-emerald-700 font-semibold tracking-wide cursor-pointer hover:scale-105 hover:shadow-xl text-base"
+                        style="transition: box-shadow 0.2s, transform 0.2s;">
+                        <option value="" class="bg-white text-gray-400">-- Select Role --</option>
+                        <option value="superadmin" class="bg-emerald-50 text-emerald-700">Super Admin</option>
+                        <option value="admin" class="bg-sky-50 text-sky-700">Admin</option>
+                        <option value="manager" class="bg-yellow-50 text-yellow-800">Manager</option>
+                        <option value="accountant" class="bg-blue-50 text-blue-600">Accountant</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="branchSelectDiv" class="hidden">
+                <label for="branch" class="block text-base font-medium text-sky-800 mb-1">Select Branch</label>
+                <div class="relative">
+                    <select id="branch" name="branch"
+                        class="w-full px-5 py-2.5 rounded-lg bg-gradient-to-r from-yellow-50 via-sky-50 to-emerald-50 border border-sky-100 shadow-sm focus:outline-none focus:ring-2 focus:ring-sky-200 transition-all duration-200 text-sky-700 font-semibold tracking-wide cursor-pointer hover:scale-105 hover:shadow-lg text-base"
+                        style="transition: box-shadow 0.2s, transform 0.2s;">
+                        <option value="" class="bg-white text-gray-400">-- Select Branch --</option>
+                    </select>
+                    <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-yellow-300 pointer-events-none transition"
+                        fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" d="M6 10l6 6 6-6"/></svg>
+                </div>
+            </div>
+
+            <div>
+                <label for="password" class="block text-base font-medium text-yellow-700 mb-1">Password</label>
+                <input type="password" id="password" name="password" required
+                    class="w-full px-5 py-2.5 border border-yellow-100 rounded-lg focus:ring-2 focus:ring-yellow-200 bg-gradient-to-r from-white via-yellow-50 to-emerald-50 shadow-sm transition-all duration-200 placeholder-sky-300 text-yellow-800 font-semibold text-base"
+                    placeholder="Enter password (123)" autocomplete="current-password">
+            </div>
+
+            <div id="errorMessage" class="hidden bg-gradient-to-r from-red-50 via-yellow-50 to-emerald-50 border border-red-100 text-red-600 px-5 py-3 rounded-md shadow font-medium text-base"></div>
+
+            <!-- Custom Login Button Start -->
+            <div class="relative w-full flex justify-center">
+                <button id="loginBtn" type="submit"
+                    class="w-full py-2.5 px-6 rounded-lg bg-gradient-to-r from-emerald-200 via-sky-100 to-yellow-200 text-emerald-900 font-extrabold text-lg shadow-lg hover:scale-[1.03] hover:from-emerald-100 hover:via-sky-200 hover:to-yellow-100 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-emerald-200 focus:ring-offset-2 transition duration-200 overflow-hidden flex items-center justify-center"
+                    style="background-size: 200% 200%; position:relative; min-height:56px;">
+                    <span class="inline-block h-10 w-12 relative z-10 transition-all duration-300">
+                        <!-- SVG Man: 40x40, Head group is used for head movement -->
+                        <svg viewBox="0 0 40 40" fill="none" class="mx-auto" id="loginMan" style="width:40px;height:40px;">
+                          <g>
+                            <g id="man-head-group" class="head-normal">
+                              <!-- Head -->
+                              <circle cx="20" cy="15" r="7" fill="#80CBC4" stroke="#166534" stroke-width="1.5"/>
+                              <!-- Eyes -->
+                              <ellipse cx="17.5" cy="16.5" rx="1.1" ry="1.1" fill="#166534"/>
+                              <ellipse cx="22.5" cy="16.5" rx="1.1" ry="1.1" fill="#166534"/>
+                              <!-- Mouth: using <path> -->
+                              <path id="man-mouth" d="M16,27 q4 6 8 0" stroke="#166534" stroke-width="2" fill="none" class="face-happy"/>
+                            </g>
+                            <!-- Body -->
+                            <rect x="18" y="22" width="4" height="8" rx="2" fill="#51B8A6"/>
+                            <!-- Arms -->
+                            <rect x="10.8" y="25" width="6" height="2" rx="1" fill="#51B8A6" transform="rotate(-16 10.8 25)"/>
+                            <rect x="23.2" y="25" width="6" height="2" rx="1" fill="#51B8A6" transform="rotate(16 23.2 25)"/>
+                            <!-- Legs -->
+                            <rect x="17.7" y="30" width="2" height="7" rx="1" fill="#166534"/>
+                            <rect x="20.3" y="30" width="2" height="7" rx="1" fill="#166534"/>
+                          </g>
+                        </svg>
+                    </span>
+                    <span id="loginBtnText" class="ml-2 z-10 transition-all duration-300">Login</span>
+                </button>
+            </div>
+            <!-- Custom Login Button End -->
+        </form>
+
+        <div class="mt-6 text-center">
+            <a href="index.html" class="text-base font-bold text-sky-700 hover:text-emerald-600 transition-colors duration-200">← Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        // Update all user passwords to '123' on page load
+        (function() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            if (users.length > 0) {
+                let updated = false;
+                users.forEach(user => {
+                    if (user.password !== '123') {
+                        user.password = '123';
+                        updated = true;
+                    }
+                });
+                if (updated) {
+                    localStorage.setItem('users', JSON.stringify(users));
+                }
+            }
+        })();
+
+        // Get branches for branch selection
+        function loadBranches() {
+            const branches = JSON.parse(localStorage.getItem('branches') || '[]');
+            const branchSelect = document.getElementById('branch');
+            branchSelect.innerHTML = '<option value="">-- Select Branch --</option>';
+            
+            branches.filter(b => b.id !== 'ho' && b.status === 'active').forEach(branch => {
+                const option = document.createElement('option');
+                option.value = branch.id;
+                option.textContent = branch.name;
+                branchSelect.appendChild(option);
+            });
+        }
+
+        // Helper functions to set face and head position
+        function setManUnhappy() {
+            // Head down
+            document.getElementById('man-head-group').classList.remove('head-normal');
+            document.getElementById('man-head-group').classList.add('head-down');
+            // Frown
+            var mouth = document.getElementById('man-mouth');
+            mouth.setAttribute("d", "M16,28 q4 -4 8 0");
+        }
+        function setManHappy() {
+            // Head normal
+            document.getElementById('man-head-group').classList.add('head-normal');
+            document.getElementById('man-head-group').classList.remove('head-down');
+            // Smile
+            var mouth = document.getElementById('man-mouth');
+            mouth.setAttribute("d", "M16,27 q4 6 8 0");
+        }
+
+        function animateManRight(cb) {
+            const svg = document.getElementById('loginMan');
+            svg.classList.remove('move-right');
+            // Force reflow for CSS animation restart
+            void svg.offsetWidth;
+            svg.classList.add('move-right');
+            setTimeout(() => {
+                svg.classList.remove('move-right');
+                if (typeof cb === "function") cb();
+            }, 1420); // match the duration of .move-right animation
+        }
+
+        function disableLoginBtn(disable) {
+            const btn = document.getElementById('loginBtn');
+            btn.disabled = !!disable;
+            if (disable) {
+                btn.classList.add('opacity-60','cursor-not-allowed');
+            } else {
+                btn.classList.remove('opacity-60','cursor-not-allowed');
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const role = document.getElementById('role').value;
+            const password = document.getElementById('password').value;
+            const branchSelect = document.getElementById('branch');
+            const errorMessage = document.getElementById('errorMessage');
+            const svg = document.getElementById('loginMan');
+            const btnText = document.getElementById('loginBtnText');
+            setManHappy();
+
+            // reset man position if previously animated
+            svg.classList.remove('move-right');
+            void svg.offsetWidth;
+
+            // Validate inputs
+            if (!role) {
+                setManUnhappy();
+                errorMessage.textContent = 'Please select a role';
+                errorMessage.classList.remove('hidden');
+                return;
+            }
+            if (!password) {
+                setManUnhappy();
+                errorMessage.textContent = 'Please enter password';
+                errorMessage.classList.remove('hidden');
+                return;
+            }
+            // Check password
+            if (password !== '123') {
+                setManUnhappy();
+                errorMessage.textContent = 'Incorrect password. Please enter: 123';
+                errorMessage.classList.remove('hidden');
+                return;
+            }
+
+            // ============ Password is correct, do login animation ============
+            setManHappy();
+            errorMessage.classList.add('hidden');
+            disableLoginBtn(true);
+            btnText.textContent = "Logging in...";
+
+            animateManRight(function() {
+                // After animation, proceed as original
+
+                // Get users from localStorage
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                let user = null;
+                // Find user based on role and branch (if needed)
+                if (role === 'superadmin' || role === 'admin') {
+                    user = users.find(u => u.role === role && u.status === 'active');
+                } else if (role === 'manager' || role === 'accountant') {
+                    const selectedBranch = branchSelect.value;
+                    if (!selectedBranch) {
+                        setManUnhappy();
+                        errorMessage.textContent = 'Please select a branch';
+                        errorMessage.classList.remove('hidden');
+                        disableLoginBtn(false);
+                        btnText.textContent = "Login";
+                        return;
+                    }
+                    user = users.find(u => u.role === role && u.branch === selectedBranch && u.status === 'active');
+                    
+                    if (!user) {
+                        setManUnhappy();
+                        errorMessage.textContent = 'No ' + role + ' found for selected branch';
+                        errorMessage.classList.remove('hidden');
+                        disableLoginBtn(false);
+                        btnText.textContent = "Login";
+                        return;
+                    }
+                }
+                
+                if (!user) {
+                    setManUnhappy();
+                    errorMessage.textContent = 'User not found or inactive';
+                    errorMessage.classList.remove('hidden');
+                    disableLoginBtn(false);
+                    btnText.textContent = "Login";
+                    return;
+                }
+
+                // Create session
+                const session = {
+                    userId: user.id,
+                    username: user.username,
+                    name: user.name,
+                    role: user.role,
+                    branch: user.branch || branchSelect.value || null,
+                    loginTime: new Date().toISOString()
+                };
+                localStorage.setItem('session', JSON.stringify(session));
+
+                errorMessage.classList.add('hidden');
+                // Redirect based on role
+                setTimeout(function() {
+                    if (user.role === 'superadmin') {
+                        window.location.href = 'ho-dashboard.html';
+                    } else if (user.role === 'admin') {
+                        window.location.href = 'admin-dashboard.html';
+                    } else if (user.role === 'manager') {
+                        window.location.href = 'manager-dashboard.html';
+                    } else if (user.role === 'accountant') {
+                        window.location.href = 'accountant-dashboard.html';
+                    }
+                }, 180); // give fade out time if needed
+            }); // end animate
+        });
+
+        // Show branch selection when role changes (for manager/accountant only)
+        document.getElementById('role').addEventListener('change', function() {
+            const role = this.value;
+            const branchSelectDiv = document.getElementById('branchSelectDiv');
+            const branchSelect = document.getElementById('branch');
+            const errorMessage = document.getElementById('errorMessage');
+            setManHappy();
+            errorMessage.classList.add('hidden');
+            
+            if (role === 'manager' || role === 'accountant') {
+                branchSelectDiv.classList.remove('hidden');
+                branchSelect.required = true;
+                loadBranches();
+            } else {
+                branchSelectDiv.classList.add('hidden');
+                branchSelect.value = '';
+                branchSelect.required = false;
+            }
+        });
+
+        // Check if already logged in
+        const session = localStorage.getItem('session');
+        if (session) {
+            const sessionData = JSON.parse(session);
+            if (sessionData.role === 'superadmin') {
+                window.location.href = 'ho-dashboard.html';
+            } else if (sessionData.role === 'admin') {
+                window.location.href = 'admin-dashboard.html';
+            } else if (sessionData.role === 'manager') {
+                window.location.href = 'manager-dashboard.html';
+            } else if (sessionData.role === 'accountant') {
+                window.location.href = 'accountant-dashboard.html';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Branches - SecureTrust Bank</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <a href="ho-dashboard.html" class="text-indigo-600 hover:text-indigo-800">← Back</a>
+                    <h1 class="text-xl font-bold text-indigo-600">🏦 Manage Branches</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="logout.html" class="bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-6 flex justify-between items-center">
+            <h2 class="text-3xl font-bold text-gray-900">Branch Management</h2>
+            <button onclick="showAddBranchModal()" class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 font-medium">
+                + Add Branch
+            </button>
+        </div>
+
+        <!-- Branches Table -->
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="branchesTable" class="bg-white divide-y divide-gray-200">
+                    <!-- Branches will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Add/Edit Branch Modal -->
+    <div id="branchModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <h3 class="text-lg font-medium text-gray-900 mb-4" id="modalTitle">Add Branch</h3>
+                <form id="branchForm" class="space-y-4">
+                    <input type="hidden" id="branchId">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Branch ID</label>
+                        <input type="text" id="branchIdInput" required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Branch Name</label>
+                        <input type="text" id="branchName" required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                        <select id="branchStatus" required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <div id="branchError" class="hidden text-red-600 text-sm"></div>
+                    <div class="flex space-x-3 pt-4">
+                        <button type="submit" class="flex-1 bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700">
+                            Save
+                        </button>
+                        <button type="button" onclick="hideBranchModal()" class="flex-1 bg-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-400">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication
+        const session = JSON.parse(localStorage.getItem('session') || 'null');
+        if (!session || session.role !== 'superadmin') {
+            window.location.href = 'login.html';
+        }
+
+        // Load branches
+        function loadBranches() {
+            const branches = JSON.parse(localStorage.getItem('branches') || '[]');
+            const tableBody = document.getElementById('branchesTable');
+            
+            // Filter out Head Office
+            const branchList = branches.filter(b => b.id !== 'ho');
+            
+            if (branchList.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="4" class="px-6 py-4 text-center text-gray-500">No branches found</td></tr>';
+                return;
+            }
+
+            tableBody.innerHTML = branchList.map(branch => `
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${branch.id}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${branch.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${branch.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                            ${branch.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="editBranch('${branch.id}')" class="text-indigo-600 hover:text-indigo-900 mr-3">Edit</button>
+                        <button onclick="toggleBranchStatus('${branch.id}')" class="text-${branch.status === 'active' ? 'red' : 'green'}-600 hover:text-${branch.status === 'active' ? 'red' : 'green'}-900">
+                            ${branch.status === 'active' ? 'Deactivate' : 'Activate'}
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Show add branch modal
+        function showAddBranchModal() {
+            document.getElementById('modalTitle').textContent = 'Add Branch';
+            document.getElementById('branchForm').reset();
+            document.getElementById('branchId').value = '';
+            document.getElementById('branchModal').classList.remove('hidden');
+        }
+
+        // Hide branch modal
+        function hideBranchModal() {
+            document.getElementById('branchModal').classList.add('hidden');
+            document.getElementById('branchError').classList.add('hidden');
+        }
+
+        // Edit branch
+        function editBranch(branchId) {
+            const branches = JSON.parse(localStorage.getItem('branches') || '[]');
+            const branch = branches.find(b => b.id === branchId);
+            
+            if (branch) {
+                document.getElementById('modalTitle').textContent = 'Edit Branch';
+                document.getElementById('branchId').value = branch.id;
+                document.getElementById('branchIdInput').value = branch.id;
+                document.getElementById('branchIdInput').disabled = true;
+                document.getElementById('branchName').value = branch.name;
+                document.getElementById('branchStatus').value = branch.status;
+                document.getElementById('branchModal').classList.remove('hidden');
+            }
+        }
+
+        // Toggle branch status
+        function toggleBranchStatus(branchId) {
+            if (!confirm('Are you sure you want to change the branch status?')) return;
+            
+            const branches = JSON.parse(localStorage.getItem('branches') || '[]');
+            const branch = branches.find(b => b.id === branchId);
+            
+            if (branch) {
+                branch.status = branch.status === 'active' ? 'inactive' : 'active';
+                localStorage.setItem('branches', JSON.stringify(branches));
+                loadBranches();
+            }
+        }
+
+        // Handle branch form submission
+        document.getElementById('branchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const branchId = document.getElementById('branchIdInput').value.trim().toLowerCase();
+            const branchName = document.getElementById('branchName').value.trim();
+            const status = document.getElementById('branchStatus').value;
+            const existingId = document.getElementById('branchId').value;
+            const errorDiv = document.getElementById('branchError');
+            
+            const branches = JSON.parse(localStorage.getItem('branches') || '[]');
+            
+            // Check if ID already exists (for new branches)
+            if (!existingId && branches.find(b => b.id === branchId)) {
+                errorDiv.textContent = 'Branch ID already exists';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+            
+            if (branchId === 'ho') {
+                errorDiv.textContent = 'Cannot use "ho" as branch ID';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            if (existingId) {
+                // Update existing branch
+                const branch = branches.find(b => b.id === existingId);
+                if (branch) {
+                    branch.name = branchName;
+                    branch.status = status;
+                }
+            } else {
+                // Add new branch
+                branches.push({
+                    id: branchId,
+                    name: branchName,
+                    status: status
+                });
+            }
+            
+            localStorage.setItem('branches', JSON.stringify(branches));
+            loadBranches();
+            hideBranchModal();
+        });
+
+        // Initialize
+        loadBranches();
+    </script>
+</body>
+</html>
+

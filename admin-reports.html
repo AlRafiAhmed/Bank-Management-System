@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Reports - SecureTrust Bank</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-xl font-bold text-indigo-600">🏦 Admin Portal - Reports</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-gray-700" id="userName"></span>
+                    <a href="logout.html" class="bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex">
+        <!-- Sidebar Navigation -->
+        <aside class="w-64 bg-indigo-800 text-white min-h-screen p-4">
+            <div class="mb-8">
+                <h2 class="text-xl font-bold">Admin Portal</h2>
+                <p class="text-indigo-200 text-sm" id="sidebarRole">System Administration</p>
+            </div>
+            <nav class="space-y-2">
+                <a href="admin-dashboard.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-indigo-700">
+                    <span>📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="admin-users.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-indigo-700">
+                    <span>👥</span>
+                    <span>Manage Users</span>
+                </a>
+                <a href="admin-reports.html" class="flex items-center space-x-3 p-3 bg-indigo-900 rounded-lg hover:bg-indigo-700">
+                    <span>📈</span>
+                    <span>View Reports</span>
+                </a>
+                <a href="ho-dashboard.html" id="hoLink" class="hidden flex items-center space-x-3 p-3 rounded-lg hover:bg-indigo-700">
+                    <span>🏢</span>
+                    <span>Head Office</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Content -->
+        <div class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-6">
+            <h2 class="text-3xl font-bold text-gray-900">System-Wide Reports</h2>
+            <p class="text-gray-600 mt-2">Comprehensive analytics and performance metrics</p>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow p-6">
+                <p class="text-sm text-gray-600">Total Customers</p>
+                <p class="text-3xl font-bold text-indigo-600" id="totalCustomers">0</p>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <p class="text-sm text-gray-600">Total Balance</p>
+                <p class="text-3xl font-bold text-green-600" id="totalBalance">0</p>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <p class="text-sm text-gray-600">Total Transactions</p>
+                <p class="text-3xl font-bold text-blue-600" id="totalTransactions">0</p>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <p class="text-sm text-gray-600">Total Loans</p>
+                <p class="text-3xl font-bold text-purple-600" id="totalLoans">0</p>
+            </div>
+        </div>
+
+        <!-- All Customers (Read-Only) -->
+        <div class="bg-white rounded-lg shadow mb-8">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">All Customer Accounts (Read-Only)</h3>
+            </div>
+            <div class="p-6 overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Account No</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Branch</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Balance</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customersTable" class="bg-white divide-y divide-gray-200">
+                        <!-- Customers will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- All Transactions (Read-Only) -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">All Transactions (Read-Only)</h3>
+            </div>
+            <div class="p-6 overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Account No</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Branch</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionsTable" class="bg-white divide-y divide-gray-200">
+                        <!-- Transactions will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication - allow both admin and superadmin
+        const session = JSON.parse(localStorage.getItem('session') || 'null');
+        if (!session || (session.role !== 'admin' && session.role !== 'superadmin')) {
+            window.location.href = 'login.html';
+        }
+
+        // Display user name and role
+        document.getElementById('userName').textContent = session.name;
+        const roleLabel = session.role === 'superadmin' ? 'Super Admin' : 'Admin';
+        document.getElementById('sidebarRole').textContent = roleLabel + ' Portal';
+        
+        // Show Head Office link for superadmin
+        if (session.role === 'superadmin') {
+            document.getElementById('hoLink').classList.remove('hidden');
+        }
+
+        // Load reports
+        function loadReports() {
+            const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+            const transactions = JSON.parse(localStorage.getItem('transactions') || '[]');
+            const loans = JSON.parse(localStorage.getItem('loans') || '[]');
+            const branches = JSON.parse(localStorage.getItem('branches') || '[]');
+            
+            const totalBalance = customers.reduce((sum, c) => sum + c.balance, 0);
+            
+            document.getElementById('totalCustomers').textContent = customers.length;
+            document.getElementById('totalBalance').textContent = '৳' + totalBalance.toLocaleString();
+            document.getElementById('totalTransactions').textContent = transactions.length;
+            document.getElementById('totalLoans').textContent = loans.length;
+            
+            // Load customers table
+            const customersTable = document.getElementById('customersTable');
+            if (customers.length === 0) {
+                customersTable.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-gray-500">No customers found</td></tr>';
+            } else {
+                customersTable.innerHTML = customers.map(c => {
+                    const branch = branches.find(b => b.id === c.branch);
+                    return `
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${c.accountNo}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${c.name}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${branch ? branch.name : 'Unknown'}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">${c.type}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">৳${c.balance.toLocaleString()}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+            
+            // Load transactions table
+            const transactionsTable = document.getElementById('transactionsTable');
+            if (transactions.length === 0) {
+                transactionsTable.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-gray-500">No transactions found</td></tr>';
+            } else {
+                const sortedTransactions = transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+                transactionsTable.innerHTML = sortedTransactions.map(t => {
+                    const branch = branches.find(b => b.id === t.branch);
+                    return `
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${t.date}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${t.accountNo}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">${t.type}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold ${t.type === 'deposit' ? 'text-green-600' : 'text-red-600'}">
+                                ${t.type === 'deposit' ? '+' : '-'}৳${t.amount.toLocaleString()}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${branch ? branch.name : 'Unknown'}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Initialize
+        loadReports();
+    </script>
+        </div>
+    </div>
+</body>
+</html>
+

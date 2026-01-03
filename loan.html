@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Loans - SecureTrust Bank</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <a href="manager-dashboard.html" class="text-indigo-600 hover:text-indigo-800">← Back</a>
+                    <h1 class="text-xl font-bold text-indigo-600">🏦 Manage Loans</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="logout.html" class="bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-6 flex justify-between items-center">
+            <div>
+                <h2 class="text-3xl font-bold text-gray-900">Loan Management</h2>
+                <p class="text-gray-600 mt-2">Approve or reject loan requests for your branch</p>
+            </div>
+            <button onclick="showCreateLoanModal()" class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 font-medium">
+                + Create Loan Request
+            </button>
+        </div>
+
+        <!-- Pending Loans -->
+        <div class="bg-white rounded-lg shadow mb-8">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Pending Loan Requests</h3>
+            </div>
+            <div class="p-6">
+                <div id="pendingLoans" class="space-y-4">
+                    <!-- Pending loans will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- All Loans -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">All Loans</h3>
+            </div>
+            <div class="p-6 overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Loan ID</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Account No</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="allLoansTable" class="bg-white divide-y divide-gray-200">
+                        <!-- All loans will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Loan Request Modal -->
+    <div id="loanModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Create Loan Request</h3>
+                <form id="loanForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Account Number</label>
+                        <input type="text" id="loanAccountNo" required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div id="loanAccountInfo" class="hidden bg-blue-50 border border-blue-200 rounded-md p-3 mb-2">
+                        <p class="text-sm text-gray-700"><span class="font-semibold">Account Holder:</span> <span id="loanAccountHolder"></span></p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Loan Amount (৳)</label>
+                        <input type="number" id="loanAmount" min="0" step="0.01" required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div id="loanError" class="hidden text-red-600 text-sm"></div>
+                    <div class="flex space-x-3 pt-4">
+                        <button type="submit" class="flex-1 bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700">
+                            Create Request
+                        </button>
+                        <button type="button" onclick="hideLoanModal()" class="flex-1 bg-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-400">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication
+        const session = JSON.parse(localStorage.getItem('session') || 'null');
+        if (!session || session.role !== 'manager' || !session.branch) {
+            window.location.href = 'login.html';
+        }
+
+        // Load loans
+        function loadLoans() {
+            const loans = JSON.parse(localStorage.getItem('loans') || '[]');
+            const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+            const branchLoans = loans.filter(l => l.branch === session.branch);
+            const pendingLoans = branchLoans.filter(l => l.status === 'pending');
+            
+            // Load pending loans
+            const pendingDiv = document.getElementById('pendingLoans');
+            if (pendingLoans.length === 0) {
+                pendingDiv.innerHTML = '<p class="text-gray-500 text-center">No pending loan requests</p>';
+            } else {
+                pendingDiv.innerHTML = pendingLoans.map(loan => {
+                    const customer = customers.find(c => c.accountNo === loan.accountNo);
+                    return `
+                        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="font-semibold text-gray-900">Loan ID: ${loan.id}</p>
+                                    <p class="text-sm text-gray-600 mt-1">Account: ${loan.accountNo} - ${customer ? customer.name : 'Unknown'}</p>
+                                    <p class="text-lg font-bold text-indigo-600 mt-2">Amount: ৳${loan.amount.toLocaleString()}</p>
+                                    <p class="text-sm text-gray-500 mt-1">Requested on: ${loan.date}</p>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button onclick="approveLoan('${loan.id}')" class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 text-sm font-medium">
+                                        Approve
+                                    </button>
+                                    <button onclick="rejectLoan('${loan.id}')" class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 text-sm font-medium">
+                                        Reject
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            // Load all loans table
+            const allLoansTable = document.getElementById('allLoansTable');
+            if (branchLoans.length === 0) {
+                allLoansTable.innerHTML = '<tr><td colspan="6" class="px-6 py-4 text-center text-gray-500">No loans found</td></tr>';
+            } else {
+                const sortedLoans = branchLoans.sort((a, b) => new Date(b.date) - new Date(a.date));
+                allLoansTable.innerHTML = sortedLoans.map(loan => {
+                    const statusColors = {
+                        'pending': 'bg-yellow-100 text-yellow-800',
+                        'approved': 'bg-green-100 text-green-800',
+                        'rejected': 'bg-red-100 text-red-800'
+                    };
+                    
+                    return `
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${loan.id}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${loan.accountNo}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">৳${loan.amount.toLocaleString()}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${loan.date}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusColors[loan.status]}">
+                                    ${loan.status}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                ${loan.status === 'pending' ? `
+                                    <button onclick="approveLoan('${loan.id}')" class="text-green-600 hover:text-green-900 mr-3">Approve</button>
+                                    <button onclick="rejectLoan('${loan.id}')" class="text-red-600 hover:text-red-900">Reject</button>
+                                ` : '-'}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Approve loan
+        function approveLoan(loanId) {
+            if (!confirm('Are you sure you want to approve this loan?')) return;
+            
+            const loans = JSON.parse(localStorage.getItem('loans') || '[]');
+            const loan = loans.find(l => l.id === loanId);
+            
+            if (loan && loan.status === 'pending') {
+                loan.status = 'approved';
+                localStorage.setItem('loans', JSON.stringify(loans));
+                loadLoans();
+            }
+        }
+
+        // Reject loan
+        function rejectLoan(loanId) {
+            if (!confirm('Are you sure you want to reject this loan?')) return;
+            
+            const loans = JSON.parse(localStorage.getItem('loans') || '[]');
+            const loan = loans.find(l => l.id === loanId);
+            
+            if (loan && loan.status === 'pending') {
+                loan.status = 'rejected';
+                localStorage.setItem('loans', JSON.stringify(loans));
+                loadLoans();
+            }
+        }
+
+        // Show create loan modal
+        function showCreateLoanModal() {
+            document.getElementById('loanForm').reset();
+            document.getElementById('loanAccountInfo').classList.add('hidden');
+            document.getElementById('loanModal').classList.remove('hidden');
+        }
+
+        // Hide loan modal
+        function hideLoanModal() {
+            document.getElementById('loanModal').classList.add('hidden');
+            document.getElementById('loanError').classList.add('hidden');
+        }
+
+        // Load account info when account number is entered
+        document.getElementById('loanAccountNo').addEventListener('blur', function() {
+            const accountNo = this.value.trim();
+            const accountInfo = document.getElementById('loanAccountInfo');
+            const accountHolder = document.getElementById('loanAccountHolder');
+            
+            if (!accountNo) {
+                accountInfo.classList.add('hidden');
+                return;
+            }
+            
+            const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+            const customer = customers.find(c => c.accountNo === accountNo && c.branch === session.branch);
+            
+            if (customer) {
+                accountHolder.textContent = customer.name;
+                accountInfo.classList.remove('hidden');
+            } else {
+                accountInfo.classList.add('hidden');
+            }
+        });
+
+        // Handle loan form submission
+        document.getElementById('loanForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const accountNo = document.getElementById('loanAccountNo').value.trim();
+            const loanAmount = parseFloat(document.getElementById('loanAmount').value);
+            const errorDiv = document.getElementById('loanError');
+            
+            // Validation
+            if (!accountNo) {
+                errorDiv.textContent = 'Please enter account number';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+            
+            if (loanAmount <= 0) {
+                errorDiv.textContent = 'Loan amount must be greater than 0';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+            
+            const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+            const customer = customers.find(c => c.accountNo === accountNo && c.branch === session.branch);
+            
+            if (!customer) {
+                errorDiv.textContent = 'Account not found in this branch';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+            
+            // Create loan request
+            const loans = JSON.parse(localStorage.getItem('loans') || '[]');
+            const loan = {
+                id: 'l' + Date.now(),
+                accountNo: accountNo,
+                amount: loanAmount,
+                status: 'pending',
+                date: new Date().toISOString().split('T')[0],
+                branch: session.branch
+            };
+            
+            loans.push(loan);
+            localStorage.setItem('loans', JSON.stringify(loans));
+            
+            hideLoanModal();
+            loadLoans();
+        });
+
+        // Initialize
+        loadLoans();
+    </script>
+</body>
+</html>
+

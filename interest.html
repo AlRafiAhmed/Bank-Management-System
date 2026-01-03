@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply Interest - SecureTrust Bank</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <a href="accountant-dashboard.html" class="text-indigo-600 hover:text-indigo-800">← Back</a>
+                    <h1 class="text-xl font-bold text-indigo-600">🏦 Apply Interest</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="logout.html" class="bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content -->
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-6">
+            <h2 class="text-3xl font-bold text-gray-900">Apply Interest to Accounts</h2>
+            <p class="text-gray-600 mt-2">Calculate and apply interest to savings accounts</p>
+        </div>
+
+        <!-- Interest Calculation Options -->
+        <div class="bg-white rounded-lg shadow p-8 mb-8">
+            <h3 class="text-xl font-semibold text-gray-900 mb-4">Interest Calculation</h3>
+            <form id="interestForm" class="space-y-6">
+                <div>
+                    <label for="interestPeriod" class="block text-sm font-medium text-gray-700 mb-2">Interest Period</label>
+                    <select id="interestPeriod" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        <option value="monthly">Monthly</option>
+                        <option value="quarterly">Quarterly (3 months)</option>
+                        <option value="yearly">Yearly</option>
+                    </select>
+                </div>
+
+                <div id="errorMessage" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md"></div>
+                <div id="successMessage" class="hidden bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-md"></div>
+
+                <button type="submit" 
+                    class="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 font-medium">
+                    Calculate & Apply Interest
+                </button>
+            </form>
+        </div>
+
+        <!-- Accounts Eligible for Interest -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Savings Accounts (Eligible for Interest)</h3>
+            </div>
+            <div class="p-6 overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Account No</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Balance</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Interest Rate</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Monthly Interest</th>
+                        </tr>
+                    </thead>
+                    <tbody id="accountsTable" class="bg-white divide-y divide-gray-200">
+                        <!-- Accounts will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication
+        const session = JSON.parse(localStorage.getItem('session') || 'null');
+        if (!session || session.role !== 'accountant' || !session.branch) {
+            window.location.href = 'login.html';
+        }
+
+        // Load accounts eligible for interest
+        function loadAccounts() {
+            const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+            const branchCustomers = customers.filter(c => 
+                c.branch === session.branch && 
+                c.type === 'savings' && 
+                c.interestRate > 0
+            );
+            
+            const accountsTable = document.getElementById('accountsTable');
+            if (branchCustomers.length === 0) {
+                accountsTable.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-gray-500">No savings accounts found</td></tr>';
+                return;
+            }
+
+            accountsTable.innerHTML = branchCustomers.map(c => {
+                const monthlyInterest = (c.balance * c.interestRate) / (100 * 12);
+                return `
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${c.accountNo}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${c.name}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">৳${c.balance.toLocaleString()}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${c.interestRate}%</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-green-600">৳${monthlyInterest.toFixed(2)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Handle form submission
+        document.getElementById('interestForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const period = document.getElementById('interestPeriod').value;
+            const errorDiv = document.getElementById('errorMessage');
+            const successDiv = document.getElementById('successMessage');
+            
+            const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+            const transactions = JSON.parse(localStorage.getItem('transactions') || '[]');
+            
+            const branchCustomers = customers.filter(c => 
+                c.branch === session.branch && 
+                c.type === 'savings' && 
+                c.interestRate > 0
+            );
+            
+            if (branchCustomers.length === 0) {
+                errorDiv.textContent = 'No savings accounts found to apply interest';
+                errorDiv.classList.remove('hidden');
+                successDiv.classList.add('hidden');
+                return;
+            }
+            
+            let totalInterest = 0;
+            const today = new Date().toISOString().split('T')[0];
+            
+            // Calculate interest multiplier based on period
+            let multiplier = 1;
+            if (period === 'quarterly') {
+                multiplier = 3;
+            } else if (period === 'yearly') {
+                multiplier = 12;
+            }
+            
+            branchCustomers.forEach(customer => {
+                const monthlyInterest = (customer.balance * customer.interestRate) / (100 * 12);
+                const interestAmount = monthlyInterest * multiplier;
+                
+                customer.balance += interestAmount;
+                totalInterest += interestAmount;
+                
+                // Create transaction record
+                const transaction = {
+                    id: 't' + Date.now() + Math.random(),
+                    accountNo: customer.accountNo,
+                    type: 'interest',
+                    amount: interestAmount,
+                    date: today,
+                    branch: session.branch
+                };
+                transactions.push(transaction);
+            });
+            
+            localStorage.setItem('customers', JSON.stringify(customers));
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+            
+            // Show success message
+            successDiv.textContent = `Interest applied successfully! Total interest: ৳${totalInterest.toFixed(2)} (${period})`;
+            successDiv.classList.remove('hidden');
+            errorDiv.classList.add('hidden');
+            
+            // Reload accounts
+            loadAccounts();
+        });
+
+        // Initialize
+        loadAccounts();
+    </script>
+</body>
+</html>
+

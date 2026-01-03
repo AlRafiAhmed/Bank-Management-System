@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - SecureTrust Bank</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <a href="ho-dashboard.html" class="text-indigo-600 hover:text-indigo-800">← Back</a>
+                    <h1 class="text-xl font-bold text-indigo-600">🏦 Branch Reports</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="logout.html" class="bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-6">
+            <h2 class="text-3xl font-bold text-gray-900">Branch Performance Reports</h2>
+            <p class="text-gray-600 mt-2">View detailed performance metrics for each branch</p>
+        </div>
+
+        <!-- Branch Reports -->
+        <div id="branchReports" class="space-y-6">
+            <!-- Reports will be loaded here -->
+        </div>
+    </div>
+
+    <script>
+        // Check authentication
+        const session = JSON.parse(localStorage.getItem('session') || 'null');
+        if (!session || session.role !== 'superadmin') {
+            window.location.href = 'login.html';
+        }
+
+        // Load branch reports
+        function loadBranchReports() {
+            const branches = JSON.parse(localStorage.getItem('branches') || '[]');
+            const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+            const transactions = JSON.parse(localStorage.getItem('transactions') || '[]');
+            const loans = JSON.parse(localStorage.getItem('loans') || '[]');
+            const reportsDiv = document.getElementById('branchReports');
+            
+            // Filter out Head Office
+            const branchList = branches.filter(b => b.id !== 'ho');
+            
+            if (branchList.length === 0) {
+                reportsDiv.innerHTML = '<p class="text-gray-500 text-center">No branches found</p>';
+                return;
+            }
+
+            reportsDiv.innerHTML = branchList.map(branch => {
+                const branchCustomers = customers.filter(c => c.branch === branch.id);
+                const branchTransactions = transactions.filter(t => t.branch === branch.id);
+                const branchLoans = loans.filter(l => l.branch === branch.id);
+                
+                const totalDeposits = branchTransactions
+                    .filter(t => t.type === 'deposit')
+                    .reduce((sum, t) => sum + t.amount, 0);
+                
+                const totalWithdrawals = branchTransactions
+                    .filter(t => t.type === 'withdrawal')
+                    .reduce((sum, t) => sum + t.amount, 0);
+                
+                const totalBalance = branchCustomers.reduce((sum, c) => sum + c.balance, 0);
+                const pendingLoans = branchLoans.filter(l => l.status === 'pending').length;
+                const approvedLoans = branchLoans.filter(l => l.status === 'approved').length;
+                
+                return `
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-xl font-bold text-gray-900 mb-4">${branch.name}</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <p class="text-sm text-gray-600">Total Customers</p>
+                                <p class="text-2xl font-bold text-blue-600">${branchCustomers.length}</p>
+                            </div>
+                            <div class="bg-green-50 p-4 rounded-lg">
+                                <p class="text-sm text-gray-600">Total Balance</p>
+                                <p class="text-2xl font-bold text-green-600">৳${totalBalance.toLocaleString()}</p>
+                            </div>
+                            <div class="bg-purple-50 p-4 rounded-lg">
+                                <p class="text-sm text-gray-600">Total Deposits</p>
+                                <p class="text-2xl font-bold text-purple-600">৳${totalDeposits.toLocaleString()}</p>
+                            </div>
+                            <div class="bg-orange-50 p-4 rounded-lg">
+                                <p class="text-sm text-gray-600">Total Withdrawals</p>
+                                <p class="text-2xl font-bold text-orange-600">৳${totalWithdrawals.toLocaleString()}</p>
+                            </div>
+                            <div class="bg-yellow-50 p-4 rounded-lg">
+                                <p class="text-sm text-gray-600">Pending Loans</p>
+                                <p class="text-2xl font-bold text-yellow-600">${pendingLoans}</p>
+                            </div>
+                            <div class="bg-indigo-50 p-4 rounded-lg">
+                                <p class="text-sm text-gray-600">Approved Loans</p>
+                                <p class="text-2xl font-bold text-indigo-600">${approvedLoans}</p>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <p class="text-sm text-gray-600">Total Transactions</p>
+                                <p class="text-2xl font-bold text-gray-600">${branchTransactions.length}</p>
+                            </div>
+                            <div class="bg-red-50 p-4 rounded-lg">
+                                <p class="text-sm text-gray-600">Status</p>
+                                <p class="text-lg font-bold ${branch.status === 'active' ? 'text-green-600' : 'text-red-600'}">${branch.status}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Initialize
+        loadBranchReports();
+    </script>
+</body>
+</html>
+

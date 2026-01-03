@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accountant Dashboard - SecureTrust Bank</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-xl font-bold text-indigo-600">🏦 Accountant Portal</h1>
+                    <span class="ml-4 text-sm text-gray-600" id="branchName"></span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-gray-700" id="userName"></span>
+                    <a href="logout.html" class="bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex">
+        <!-- Sidebar Navigation -->
+        <aside class="w-64 bg-indigo-800 text-white min-h-screen p-4">
+            <div class="mb-8">
+                <h2 class="text-xl font-bold">Accountant Portal</h2>
+                <p class="text-indigo-200 text-sm" id="sidebarBranchName">Transaction Operations</p>
+            </div>
+            <nav class="space-y-2">
+                <a href="accountant-dashboard.html" class="flex items-center space-x-3 p-3 bg-indigo-900 rounded-lg hover:bg-indigo-700">
+                    <span>📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="deposit.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-indigo-700">
+                    <span>💵</span>
+                    <span>Cash Deposit</span>
+                </a>
+                <a href="withdraw.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-indigo-700">
+                    <span>💸</span>
+                    <span>Cash Withdrawal</span>
+                </a>
+                <a href="interest.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-indigo-700">
+                    <span>📈</span>
+                    <span>Apply Interest</span>
+                </a>
+                <a href="transactions.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-indigo-700">
+                    <span>📋</span>
+                    <span>Transaction History</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Dashboard Content -->
+        <div class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-gray-900">Accountant Dashboard</h2>
+            <p class="text-gray-600 mt-2">Manage cash transactions and account operations</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="text-3xl mr-4">💰</div>
+                    <div>
+                        <p class="text-sm text-gray-600">Total Balance</p>
+                        <p class="text-2xl font-bold text-gray-900" id="totalBalance">0</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="text-3xl mr-4">📥</div>
+                    <div>
+                        <p class="text-sm text-gray-600">Today's Deposits</p>
+                        <p class="text-2xl font-bold text-gray-900" id="todayDeposits">0</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="text-3xl mr-4">📤</div>
+                    <div>
+                        <p class="text-sm text-gray-600">Today's Withdrawals</p>
+                        <p class="text-2xl font-bold text-gray-900" id="todayWithdrawals">0</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="text-3xl mr-4">📋</div>
+                    <div>
+                        <p class="text-sm text-gray-600">Total Transactions</p>
+                        <p class="text-2xl font-bold text-gray-900" id="totalTransactions">0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+            <a href="deposit.html" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
+                <div class="text-2xl mb-2">💵</div>
+                <h3 class="font-semibold text-gray-900">Cash Deposit</h3>
+                <p class="text-sm text-gray-600 mt-1">Process cash deposits</p>
+            </a>
+            <a href="withdraw.html" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
+                <div class="text-2xl mb-2">💸</div>
+                <h3 class="font-semibold text-gray-900">Cash Withdrawal</h3>
+                <p class="text-sm text-gray-600 mt-1">Process cash withdrawals</p>
+            </a>
+            <a href="interest.html" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
+                <div class="text-2xl mb-2">📈</div>
+                <h3 class="font-semibold text-gray-900">Apply Interest</h3>
+                <p class="text-sm text-gray-600 mt-1">Calculate and apply interest</p>
+            </a>
+            <a href="transactions.html" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
+                <div class="text-2xl mb-2">📊</div>
+                <h3 class="font-semibold text-gray-900">Transaction History</h3>
+                <p class="text-sm text-gray-600 mt-1">View all transactions</p>
+            </a>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Recent Transactions</h3>
+            </div>
+            <div class="p-6">
+                <div id="recentTransactions" class="space-y-4">
+                    <!-- Transactions will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication
+        const session = JSON.parse(localStorage.getItem('session') || 'null');
+        if (!session || session.role !== 'accountant' || !session.branch) {
+            window.location.href = 'login.html';
+        }
+
+        // Display user name and branch
+        document.getElementById('userName').textContent = session.name;
+        const branches = JSON.parse(localStorage.getItem('branches') || '[]');
+        const branch = branches.find(b => b.id === session.branch);
+        if (branch) {
+            document.getElementById('branchName').textContent = branch.name;
+            document.getElementById('sidebarBranchName').textContent = branch.name;
+        }
+
+        // Load dashboard stats
+        function loadDashboardStats() {
+            const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+            const transactions = JSON.parse(localStorage.getItem('transactions') || '[]');
+            
+            const branchCustomers = customers.filter(c => c.branch === session.branch);
+            const branchTransactions = transactions.filter(t => t.branch === session.branch);
+            
+            const today = new Date().toISOString().split('T')[0];
+            const todayTransactions = branchTransactions.filter(t => t.date === today);
+            
+            const totalBalance = branchCustomers.reduce((sum, c) => sum + c.balance, 0);
+            const todayDeposits = todayTransactions
+                .filter(t => t.type === 'deposit')
+                .reduce((sum, t) => sum + t.amount, 0);
+            const todayWithdrawals = todayTransactions
+                .filter(t => t.type === 'withdrawal')
+                .reduce((sum, t) => sum + t.amount, 0);
+            
+            document.getElementById('totalBalance').textContent = '৳' + totalBalance.toLocaleString();
+            document.getElementById('todayDeposits').textContent = '৳' + todayDeposits.toLocaleString();
+            document.getElementById('todayWithdrawals').textContent = '৳' + todayWithdrawals.toLocaleString();
+            document.getElementById('totalTransactions').textContent = branchTransactions.length;
+        }
+
+        // Load recent transactions
+        function loadRecentTransactions() {
+            const transactions = JSON.parse(localStorage.getItem('transactions') || '[]');
+            const branchTransactions = transactions
+                .filter(t => t.branch === session.branch)
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 10);
+            
+            const transactionsDiv = document.getElementById('recentTransactions');
+            if (branchTransactions.length === 0) {
+                transactionsDiv.innerHTML = '<p class="text-gray-500 text-center">No transactions found</p>';
+                return;
+            }
+
+            transactionsDiv.innerHTML = branchTransactions.map(t => `
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    <div>
+                        <p class="font-medium text-gray-900">${t.type.toUpperCase()} - Account ${t.accountNo}</p>
+                        <p class="text-sm text-gray-600">${t.date}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-semibold ${t.type === 'deposit' ? 'text-green-600' : 'text-red-600'}">
+                            ${t.type === 'deposit' ? '+' : '-'}৳${t.amount.toLocaleString()}
+                        </p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Initialize dashboard
+        loadDashboardStats();
+        loadRecentTransactions();
+    </script>
+        </div>
+    </div>
+</body>
+</html>
+
